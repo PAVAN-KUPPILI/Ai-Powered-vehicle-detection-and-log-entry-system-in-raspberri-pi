@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANPR Control Center</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Ionicons for Icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <ion-icon name="scan-outline"></ion-icon>
+                <span>ANPR<span class="logo-highlight">Vision</span></span>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item active" onclick="switchTab('dashboard')">
+                    <ion-icon name="grid-outline"></ion-icon>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('logs')">
+                    <ion-icon name="list-outline"></ion-icon>
+                    <span>Detection Logs</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('vehicles')">
+                    <ion-icon name="car-sport-outline"></ion-icon>
+                    <span>Known Vehicles</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="header-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">System Online</span>
+                </div>
+            </header>
+
+            <!-- TAB: DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><ion-icon name="eye-outline"></ion-icon></div>
+                        <div class="stat-info">
+                            <h3>Total Detections</h3>
+                            <p id="total-detections-dash">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="stat-card unique">
+                        <div class="stat-icon"><ion-icon name="car-outline"></ion-icon></div>
+                        <div class="stat-info">
+                            <h3>Unique Vehicles</h3>
+                            <p id="vehicle-count-dash">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="stat-card recent">
+                        <div class="stat-icon"><ion-icon name="time-outline"></ion-icon></div>
+                        <div class="stat-info">
+                            <h3>Today's Activity</h3>
+                            <p id="recent-detections-dash">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-logs-section">
+                    <h3><ion-icon name="time-outline"></ion-icon> Recently Detected</h3>
+                    <div class="mini-table-container">
+                        <table class="mini-table">
+                            <thead>
+                                <tr>
+                                    <th>Plate</th>
+                                    <th>Vehicle</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-table-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: LOGS -->
+            <div id="tab-logs" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-bar">
+                        <ion-icon name="search-outline"></ion-icon>
+                        <input type="text" id="license-search-inp" placeholder="Search license plate...">
+                    </div>
+                    <div class="filter-dropdown">
+                        <select id="time-filter">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-refresh" onclick="loadDetections()"><ion-icon
+                            name="refresh-outline"></ion-icon></button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Timestamp</th>
+                                <th>Plate Number</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-controls">
+                    <button id="prev-btn" class="btn-page"><ion-icon name="chevron-back-outline"></ion-icon></button>
+                    <span id="page-indicator">Page 1</span>
+                    <button id="next-btn" class="btn-page"><ion-icon name="chevron-forward-outline"></ion-icon></button>
+                </div>
+            </div>
+
+            <!-- TAB: KNOWN VEHICLES -->
+            <div id="tab-vehicles" class="tab-content">
+                <div class="vehicles-layout">
+                    <!-- Form Section -->
+                    <div class="vehicle-form-card">
+                        <h3><ion-icon name="add-circle-outline"></ion-icon> Add/Edit Vehicle</h3>
+                        <div class="form-group">
+                            <label>Vehicle Name</label>
+                            <input type="text" id="v-name" placeholder="e.g. CEO's Car">
+                        </div>
+                        <div class="form-group">
+                            <label>License Plate</label>
+                            <input type="text" id="v-plate" placeholder="MH01AB1234">
+                        </div>
+                        <div class="form-group">
+                            <label>Vehicle Type</label>
+                            <select id="v-type">
+                                <option value="car">Car</option>
+                                <option value="bike">Motorcycle</option>
+                                <option value="truck">Truck</option>
+                                <option value="bus">Bus</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="saveVehicle()">Save Vehicle</button>
+                            <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+                        </div>
+                        <div id="form-feedback" class="feedback-msg"></div>
+                    </div>
+
+                    <!-- List Section -->
+                    <div class="vehicle-list-card">
+                        <h3>Registered Vehicles</h3>
+                        <div id="known-vehicles-grid" class="vehicle-grid">
+                            <!-- Populated by JS -->
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Modal -->
+            <div id="image-modal" class="modal-overlay">
+                <div class="modal-card">
+                    <div class="modal-header">
+                        <h3>Detection Snapshot</h3>
+                        <button class="btn-close" onclick="closeModal()"><ion-icon
+                                name="close-outline"></ion-icon></button>
+                    </div>
+                    <div class="modal-body">
+                        <img id="modal-img" src="" alt="Detection">
+                        <div class="modal-details id=" modal-details">
+                            <!-- Details via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
